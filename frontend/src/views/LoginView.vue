@@ -172,7 +172,15 @@ export default {
           JSON.stringify(response.data.user)
         );
 
-        this.$router.push("/dashboard");
+        const role = response.data.user.role;
+
+        if (role === "admin") {
+        this.$router.push("/admin/dashboard");
+        } else if (role === "staff") {
+        this.$router.push("/staff/dashboard");
+        } else {
+        this.$router.push("/trekker/dashboard");
+        }
       } catch (error) {
         this.errorMessage =
           error.response?.data?.message ||

@@ -2,6 +2,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 
 from auth_routes import auth_bp
+from admin_routes import admin_bp
 from config import Config
 from extensions import db, jwt
 from seed import create_default_admin
@@ -33,6 +34,7 @@ def create_app():
 
     # Connect authentication routes with Flask.
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
 
     @app.get("/api/health")
     def health_check():
