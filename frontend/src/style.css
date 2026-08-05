@@ -1,0 +1,61 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #212529;
+  background-color: #f4f7f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #f4f7f5;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.main-auth-card {
+  max-width: 1000px;
+  margin: auto;
+}
+
+.role-box {
+  padding: 18px;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.role-box h5 {
+  margin-bottom: 6px;
+}
+
+.form-card {
+  max-width: 520px;
+  margin: auto;
+}
+
+.dashboard-card {
+  max-width: 760px;
+  margin: 70px auto;
+}
+
+.app-title {
+  color: #176b45;
+}
+
+.small-note {
+  font-size: 14px;
+  color: #6c757d;
+}
