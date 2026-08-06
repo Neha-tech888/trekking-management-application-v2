@@ -6,6 +6,8 @@ from admin_routes import admin_bp
 from config import Config
 from extensions import db, jwt
 from seed import create_default_admin
+from staff_routes import staff_bp
+from trekker_routes import trekker_bp
 
 
 def create_app():
@@ -35,6 +37,8 @@ def create_app():
     # Connect authentication routes with Flask.
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(staff_bp)
+    app.register_blueprint(trekker_bp)
 
     @app.get("/api/health")
     def health_check():

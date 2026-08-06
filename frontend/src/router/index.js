@@ -6,9 +6,10 @@ import {
 import AdminDashboardView from "../views/AdminDashboardView.vue";
 import AdminStaffView from "../views/AdminStaffView.vue";
 import AdminTreksView from "../views/AdminTreksView.vue";
-import DashboardView from "../views/DashboardView.vue";
 import LoginView from "../views/LoginView.vue";
 import RegisterView from "../views/RegisterView.vue";
+import StaffDashboardView from "../views/StaffDashboardView.vue";
+import TrekkerDashboardView from "../views/TrekkerDashboardView.vue";
 
 
 function getSavedUser() {
@@ -93,7 +94,7 @@ const routes = [
   {
     path: "/staff/dashboard",
     name: "staff-dashboard",
-    component: DashboardView,
+    component: StaffDashboardView,
     meta: {
       requiresAuth: true,
       roles: ["staff"],
@@ -102,7 +103,7 @@ const routes = [
   {
     path: "/trekker/dashboard",
     name: "trekker-dashboard",
-    component: DashboardView,
+    component: TrekkerDashboardView,
     meta: {
       requiresAuth: true,
       roles: ["trekker"],
