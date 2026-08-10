@@ -1,8 +1,7 @@
-from flask_sqlalchemy import SQLAlchemy
 from flask_jwt_extended import JWTManager
+from flask_sqlalchemy import SQLAlchemy
 
 
-# These extension objects are created here.
-# They will be connected to the Flask application inside app.py.
+# Shared Flask extension objects. They are attached to the app in app.py.
 db = SQLAlchemy()
 jwt = JWTManager()
