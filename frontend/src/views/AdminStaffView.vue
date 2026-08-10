@@ -61,10 +61,7 @@
 
               <form @submit.prevent="createStaff">
                 <div class="mb-3">
-                  <label class="form-label">
-                    Full Name
-                  </label>
-
+                  <label class="form-label">Full Name</label>
                   <input
                     v-model.trim="form.name"
                     type="text"
@@ -74,10 +71,7 @@
                 </div>
 
                 <div class="mb-3">
-                  <label class="form-label">
-                    Email
-                  </label>
-
+                  <label class="form-label">Email</label>
                   <input
                     v-model.trim="form.email"
                     type="email"
@@ -87,23 +81,21 @@
                 </div>
 
                 <div class="mb-3">
-                  <label class="form-label">
-                    Contact
-                  </label>
-
+                  <label class="form-label">Contact</label>
                   <input
                     v-model.trim="form.contact"
-                    type="text"
+                    type="tel"
                     class="form-control"
+                    placeholder="Example: +8801712345678"
                     required
                   />
+                  <div class="form-text">
+                    Use a valid phone number with 7 to 15 digits.
+                  </div>
                 </div>
 
                 <div class="mb-3">
-                  <label class="form-label">
-                    Password
-                  </label>
-
+                  <label class="form-label">Password</label>
                   <input
                     v-model="form.password"
                     type="password"
@@ -114,10 +106,7 @@
                 </div>
 
                 <div class="mb-3">
-                  <label class="form-label">
-                    Experience in Years
-                  </label>
-
+                  <label class="form-label">Experience in Years</label>
                   <input
                     v-model.number="form.experience_years"
                     type="number"
@@ -128,10 +117,7 @@
                 </div>
 
                 <div class="mb-3">
-                  <label class="form-label">
-                    Specialization
-                  </label>
-
+                  <label class="form-label">Specialization</label>
                   <input
                     v-model.trim="form.specialization"
                     type="text"
@@ -141,10 +127,7 @@
                 </div>
 
                 <div class="mb-3">
-                  <label class="form-label">
-                    Short Bio
-                  </label>
-
+                  <label class="form-label">Short Bio</label>
                   <textarea
                     v-model.trim="form.bio"
                     class="form-control"
@@ -157,11 +140,7 @@
                   class="btn btn-success w-100"
                   :disabled="loading"
                 >
-                  {{
-                    loading
-                      ? "Creating..."
-                      : "Create Staff"
-                  }}
+                  {{ loading ? "Creating..." : "Create Staff" }}
                 </button>
               </form>
             </div>
@@ -173,6 +152,20 @@
             <div class="card-body">
               <h4>Trek Staff List</h4>
 
+              <form class="row g-2 mb-3" @submit.prevent="loadStaff">
+                <div class="col-md-8">
+                  <input
+                    v-model.trim="searchQuery"
+                    class="form-control"
+                    placeholder="Search by staff ID, name or email"
+                  />
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                  <button class="btn btn-success btn-sm" type="submit">Search</button>
+                  <button class="btn btn-secondary btn-sm" type="button" @click="clearSearch">Clear</button>
+                </div>
+              </form>
+
               <div
                 v-if="staffMembers.length === 0"
                 class="alert alert-light border"
@@ -180,10 +173,7 @@
                 No Trek Staff has been created yet.
               </div>
 
-              <div
-                v-else
-                class="table-responsive"
-              >
+              <div v-else class="table-responsive">
                 <table class="table table-bordered align-middle">
                   <thead>
                     <tr>
@@ -202,15 +192,9 @@
                     >
                       <td>{{ staff.name }}</td>
                       <td>{{ staff.email }}</td>
-                      <td>
-                        {{ staff.experience_years }} years
-                      </td>
-                      <td>
-                        {{ staff.specialization || "-" }}
-                      </td>
-                      <td>
-                        {{ staff.assigned_trek_count }}
-                      </td>
+                      <td>{{ staff.experience_years }} years</td>
+                      <td>{{ staff.specialization || "-" }}</td>
+                      <td>{{ staff.assigned_trek_count }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -223,10 +207,13 @@
   </div>
 </template>
 
-
 <script>
 import api from "../services/api";
 
+function hasValidPhoneLength(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15;
+}
 
 export default {
   name: "AdminStaffView",
@@ -242,8 +229,8 @@ export default {
         specialization: "",
         bio: "",
       },
-
       staffMembers: [],
+      searchQuery: "",
       errorMessage: "",
       successMessage: "",
       loading: false,
@@ -257,10 +244,9 @@ export default {
   methods: {
     async loadStaff() {
       try {
-        const response = await api.get(
-          "/admin/staff"
-        );
-
+        const response = await api.get("/admin/staff", {
+          params: this.searchQuery ? { q: this.searchQuery } : {},
+        });
         this.staffMembers = response.data.staff;
       } catch (error) {
         this.errorMessage =
@@ -269,9 +255,21 @@ export default {
       }
     },
 
+    clearSearch() {
+      this.searchQuery = "";
+      this.loadStaff();
+    },
+
     async createStaff() {
       this.errorMessage = "";
       this.successMessage = "";
+
+      if (!hasValidPhoneLength(this.form.contact)) {
+        this.errorMessage =
+          "Phone number must contain 7 to 15 digits.";
+        return;
+      }
+
       this.loading = true;
 
       try {
@@ -280,8 +278,7 @@ export default {
           this.form
         );
 
-        this.successMessage =
-          response.data.message;
+        this.successMessage = response.data.message;
 
         this.form = {
           name: "",
@@ -306,7 +303,6 @@ export default {
     logout() {
       localStorage.removeItem("access_token");
       localStorage.removeItem("current_user");
-
       this.$router.push("/login");
     },
   },

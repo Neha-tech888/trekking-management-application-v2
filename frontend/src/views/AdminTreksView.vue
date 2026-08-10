@@ -42,11 +42,7 @@
       <div class="card shadow-sm mb-4">
         <div class="card-body">
           <h4>
-            {{
-              form.id
-                ? "Update Trek"
-                : "Create New Trek"
-            }}
+            {{ form.id ? "Update Trek" : "Create New Trek" }}
           </h4>
 
           <div
@@ -66,10 +62,7 @@
           <form @submit.prevent="saveTrek">
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label">
-                  Trek Name
-                </label>
-
+                <label class="form-label">Trek Name</label>
                 <input
                   v-model.trim="form.name"
                   type="text"
@@ -79,10 +72,7 @@
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">
-                  Location
-                </label>
-
+                <label class="form-label">Location</label>
                 <input
                   v-model.trim="form.location"
                   type="text"
@@ -92,10 +82,7 @@
               </div>
 
               <div class="col-md-4">
-                <label class="form-label">
-                  Difficulty
-                </label>
-
+                <label class="form-label">Difficulty</label>
                 <select
                   v-model="form.difficulty"
                   class="form-select"
@@ -108,10 +95,7 @@
               </div>
 
               <div class="col-md-4">
-                <label class="form-label">
-                  Duration in Days
-                </label>
-
+                <label class="form-label">Duration in Days</label>
                 <input
                   v-model.number="form.duration_days"
                   type="number"
@@ -122,10 +106,7 @@
               </div>
 
               <div class="col-md-4">
-                <label class="form-label">
-                  Total Slots
-                </label>
-
+                <label class="form-label">Total Slots</label>
                 <input
                   v-model.number="form.total_slots"
                   type="number"
@@ -136,36 +117,29 @@
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">
-                  Start Date
-                </label>
-
+                <label class="form-label">Start Date</label>
                 <input
                   v-model="form.start_date"
                   type="date"
                   class="form-control"
+                  :min="today"
                   required
                 />
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">
-                  End Date
-                </label>
-
+                <label class="form-label">End Date</label>
                 <input
                   v-model="form.end_date"
                   type="date"
                   class="form-control"
+                  :min="form.start_date || today"
                   required
                 />
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">
-                  Status
-                </label>
-
+                <label class="form-label">Status</label>
                 <select
                   v-model="form.status"
                   class="form-select"
@@ -180,18 +154,12 @@
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">
-                  Assigned Trek Staff
-                </label>
-
+                <label class="form-label">Assigned Trek Staff</label>
                 <select
                   v-model="form.assigned_staff_id"
                   class="form-select"
                 >
-                  <option value="">
-                    Not Assigned
-                  </option>
-
+                  <option value="">Not Assigned</option>
                   <option
                     v-for="staff in staffMembers"
                     :key="staff.id"
@@ -203,10 +171,7 @@
               </div>
 
               <div class="col-12">
-                <label class="form-label">
-                  Description
-                </label>
-
+                <label class="form-label">Description</label>
                 <textarea
                   v-model.trim="form.description"
                   class="form-control"
@@ -221,11 +186,7 @@
                 class="btn btn-success"
                 :disabled="loading"
               >
-                {{
-                  form.id
-                    ? "Update Trek"
-                    : "Create Trek"
-                }}
+                {{ form.id ? "Update Trek" : "Create Trek" }}
               </button>
 
               <button
@@ -245,6 +206,20 @@
         <div class="card-body">
           <h4>All Treks</h4>
 
+          <form class="row g-2 mb-3" @submit.prevent="loadTreks">
+            <div class="col-md-8">
+              <input
+                v-model.trim="searchQuery"
+                class="form-control"
+                placeholder="Search by trek ID, name or location"
+              />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+              <button class="btn btn-success btn-sm" type="submit">Search</button>
+              <button class="btn btn-secondary btn-sm" type="button" @click="clearSearch">Clear</button>
+            </div>
+          </form>
+
           <div
             v-if="treks.length === 0"
             class="alert alert-light border"
@@ -252,16 +227,14 @@
             No treks have been created yet.
           </div>
 
-          <div
-            v-else
-            class="table-responsive"
-          >
+          <div v-else class="table-responsive">
             <table class="table table-bordered align-middle">
               <thead>
                 <tr>
                   <th>ID</th>
                   <th>Trek</th>
                   <th>Difficulty</th>
+                  <th>Dates</th>
                   <th>Slots</th>
                   <th>Staff</th>
                   <th>Status</th>
@@ -275,7 +248,6 @@
                   :key="trek.id"
                 >
                   <td>{{ trek.id }}</td>
-
                   <td>
                     <strong>{{ trek.name }}</strong>
                     <br />
@@ -283,24 +255,19 @@
                       {{ trek.location }}
                     </small>
                   </td>
-
                   <td>{{ trek.difficulty }}</td>
-
                   <td>
-                    {{ trek.available_slots }}
-                    /
-                    {{ trek.total_slots }}
+                    {{ formatDate(trek.start_date) }}
+                    <br />
+                    to {{ formatDate(trek.end_date) }}
                   </td>
-
                   <td>
-                    {{
-                      trek.assigned_staff_name ||
-                      "Not Assigned"
-                    }}
+                    {{ trek.available_slots }} / {{ trek.total_slots }}
                   </td>
-
+                  <td>
+                    {{ trek.assigned_staff_name || "Not Assigned" }}
+                  </td>
                   <td>{{ trek.status }}</td>
-
                   <td>
                     <div class="d-flex gap-2">
                       <button
@@ -328,16 +295,23 @@
   </div>
 </template>
 
-
 <script>
 import api from "../services/api";
 
+function getTodayString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 export default {
   name: "AdminTreksView",
 
   data() {
     return {
+      today: getTodayString(),
       form: {
         id: null,
         name: "",
@@ -351,8 +325,8 @@ export default {
         status: "Pending",
         assigned_staff_id: "",
       },
-
       treks: [],
+      searchQuery: "",
       staffMembers: [],
       errorMessage: "",
       successMessage: "",
@@ -368,10 +342,9 @@ export default {
   methods: {
     async loadTreks() {
       try {
-        const response = await api.get(
-          "/admin/treks"
-        );
-
+        const response = await api.get("/admin/treks", {
+          params: this.searchQuery ? { q: this.searchQuery } : {},
+        });
         this.treks = response.data.treks;
       } catch (error) {
         this.errorMessage =
@@ -380,12 +353,14 @@ export default {
       }
     },
 
+    clearSearch() {
+      this.searchQuery = "";
+      this.loadTreks();
+    },
+
     async loadStaff() {
       try {
-        const response = await api.get(
-          "/admin/staff"
-        );
-
+        const response = await api.get("/admin/staff");
         this.staffMembers = response.data.staff;
       } catch (error) {
         this.errorMessage =
@@ -397,11 +372,26 @@ export default {
     async saveTrek() {
       this.errorMessage = "";
       this.successMessage = "";
+
+      if (!this.form.start_date || !this.form.end_date) {
+        this.errorMessage = "Start date and end date are required.";
+        return;
+      }
+
+      if (this.form.start_date < this.today) {
+        this.errorMessage = "Start date cannot be in the past.";
+        return;
+      }
+
+      if (this.form.end_date < this.form.start_date) {
+        this.errorMessage = "End date cannot be before start date.";
+        return;
+      }
+
       this.loading = true;
 
       const payload = {
         ...this.form,
-
         assigned_staff_id:
           this.form.assigned_staff_id || null,
       };
@@ -421,9 +411,7 @@ export default {
           );
         }
 
-        this.successMessage =
-          response.data.message;
-
+        this.successMessage = response.data.message;
         this.resetForm();
         await this.loadTreks();
       } catch (error) {
@@ -474,9 +462,7 @@ export default {
           `/admin/treks/${trek.id}`
         );
 
-        this.successMessage =
-          response.data.message;
-
+        this.successMessage = response.data.message;
         await this.loadTreks();
       } catch (error) {
         this.errorMessage =
@@ -501,10 +487,13 @@ export default {
       };
     },
 
+    formatDate(value) {
+      return new Date(`${value}T00:00:00`).toLocaleDateString();
+    },
+
     logout() {
       localStorage.removeItem("access_token");
       localStorage.removeItem("current_user");
-
       this.$router.push("/login");
     },
   },
