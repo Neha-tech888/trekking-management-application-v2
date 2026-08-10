@@ -6,7 +6,7 @@ from flask_jwt_extended import (
 )
 
 from extensions import db
-from models import User
+from models import User, normalize_contact
 
 
 auth_bp = Blueprint(
@@ -18,21 +18,16 @@ auth_bp = Blueprint(
 
 @auth_bp.post("/register")
 def register_trekker():
-    """
-    Register a new Trekker.
-
-    Admin and Trek Staff cannot register themselves.
-    Staff accounts will later be created by Admin.
-    """
+    """Register a new Trekker account."""
 
     data = request.get_json(silent=True) or {}
 
     name = str(data.get("name", "")).strip()
     email = str(data.get("email", "")).strip().lower()
-    contact = str(data.get("contact", "")).strip()
+    contact = normalize_contact(data.get("contact"))
     password = str(data.get("password", ""))
 
-    if not name or not email or not contact or not password:
+    if not name or not email or not data.get("contact") or not password:
         return jsonify(
             {
                 "message": (
@@ -41,10 +36,20 @@ def register_trekker():
             }
         ), 400
 
-    if "@" not in email:
+    if "@" not in email or "." not in email.split("@")[-1]:
         return jsonify(
             {
                 "message": "Please enter a valid email address."
+            }
+        ), 400
+
+    if contact is None:
+        return jsonify(
+            {
+                "message": (
+                    "Please enter a valid phone number containing "
+                    "7 to 15 digits."
+                )
             }
         ), 400
 
@@ -75,6 +80,7 @@ def register_trekker():
         is_blacklisted=False,
     )
 
+    # Password hashing is performed here through User.set_password().
     trekker.set_password(password)
 
     db.session.add(trekker)
@@ -90,9 +96,7 @@ def register_trekker():
 
 @auth_bp.post("/login")
 def login():
-    """
-    Login endpoint for Admin, Trek Staff and Trekker.
-    """
+    """Login endpoint for Admin, Trek Staff and Trekker."""
 
     data = request.get_json(silent=True) or {}
 
@@ -148,10 +152,7 @@ def login():
 @auth_bp.get("/me")
 @jwt_required()
 def get_current_user():
-    """
-    Return the currently logged-in user.
-    A valid JWT token is required.
-    """
+    """Return the currently logged-in user."""
 
     try:
         user_id = int(get_jwt_identity())
