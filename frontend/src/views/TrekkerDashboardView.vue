@@ -1,17 +1,51 @@
 <template>
   <div>
-    <nav class="navbar bg-white border-bottom">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom">
       <div class="container">
-        <span class="navbar-brand fw-bold text-success">
-          TMA Trekker
-        </span>
 
-        <button
-          class="btn btn-outline-danger btn-sm"
-          @click="logout"
+        <router-link
+          to="/trekker/dashboard"
+          class="navbar-brand fw-bold text-success"
         >
-          Logout
-        </button>
+          TMA Trekker
+        </router-link>
+
+
+        <div class="d-flex gap-2">
+
+          <router-link
+            to="/trekker/profile"
+            class="btn btn-outline-success btn-sm"
+          >
+            Profile
+          </router-link>
+
+
+          <router-link
+            to="/trekker/bookings"
+            class="btn btn-outline-success btn-sm"
+          >
+            My Bookings
+          </router-link>
+
+
+          <router-link
+            to="/trekker/notifications"
+            class="btn btn-outline-success btn-sm"
+          >
+            Notifications
+          </router-link>
+
+
+          <button
+            class="btn btn-outline-danger btn-sm"
+            @click="logout"
+          >
+            Logout
+          </button>
+
+        </div>
+
       </div>
     </nav>
 
@@ -38,6 +72,16 @@
         class="alert alert-success"
       >
         {{ successMessage }}
+      </div>
+
+      <div class="d-flex justify-content-end mb-3">
+        <button
+          class="btn btn-outline-success"
+          :disabled="exporting"
+          @click="requestBookingExport"
+        >
+          {{ exporting ? "Queuing Export..." : "Export Booking History CSV" }}
+        </button>
       </div>
 
       <div class="row g-3 mb-4">
@@ -72,83 +116,6 @@
               </h2>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div class="card shadow-sm mb-4">
-        <div class="card-body">
-          <div
-            class="d-flex justify-content-between align-items-center"
-          >
-            <div>
-              <h4>My Profile</h4>
-
-              <p class="mb-1">
-                <strong>Email:</strong>
-                {{ user.email }}
-              </p>
-
-              <p class="mb-0">
-                <strong>Contact:</strong>
-                {{ user.contact }}
-              </p>
-            </div>
-
-            <button
-              class="btn btn-outline-success"
-              @click="startProfileEdit"
-            >
-              Edit Profile
-            </button>
-          </div>
-
-          <form
-            v-if="editingProfile"
-            class="mt-3"
-            @submit.prevent="updateProfile"
-          >
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label">
-                  Full Name
-                </label>
-
-                <input
-                  v-model.trim="profileForm.name"
-                  type="text"
-                  class="form-control"
-                  required
-                />
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label">
-                  Contact
-                </label>
-
-                <input
-                  v-model.trim="profileForm.contact"
-                  type="text"
-                  class="form-control"
-                  required
-                />
-              </div>
-            </div>
-
-            <div class="mt-3 d-flex gap-2">
-              <button class="btn btn-success">
-                Save Profile
-              </button>
-
-              <button
-                type="button"
-                class="btn btn-secondary"
-                @click="editingProfile = false"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
         </div>
       </div>
 
@@ -310,94 +277,9 @@
         </div>
       </div>
 
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h4 class="mb-3">
-            My Trekking History
-          </h4>
-
-          <div
-            v-if="bookings.length === 0"
-            class="alert alert-light border mb-0"
-          >
-            You have not booked any trek yet.
-          </div>
-
-          <div
-            v-else
-            class="table-responsive"
-          >
-            <table class="table table-bordered align-middle">
-              <thead>
-                <tr>
-                  <th>Trek</th>
-                  <th>Dates</th>
-                  <th>Trek Status</th>
-                  <th>Booking Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                <tr
-                  v-for="booking in bookings"
-                  :key="booking.id"
-                >
-                  <td>
-                    <strong>
-                      {{ booking.trek_name }}
-                    </strong>
-
-                    <br />
-
-                    <small class="text-muted">
-                      {{ booking.location }}
-                    </small>
-                  </td>
-
-                  <td>
-                    {{ formatDate(booking.start_date) }}
-                    <br />
-                    to
-                    {{ formatDate(booking.end_date) }}
-                  </td>
-
-                  <td>
-                    {{ booking.trek_status }}
-                  </td>
-
-                  <td>
-                    <span
-                      class="badge"
-                      :class="bookingBadge(booking)"
-                    >
-                      {{ booking.booking_status }}
-                    </span>
-                  </td>
-
-                  <td>
-                    <button
-                      v-if="booking.booking_status === 'Booked'"
-                      class="btn btn-danger btn-sm"
-                      @click="cancelBooking(booking)"
-                    >
-                      Cancel
-                    </button>
-
-                    <span v-else>
-                      No action
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
     </main>
   </div>
 </template>
-
 
 <script>
 import api from "../services/api";
@@ -408,11 +290,13 @@ export default {
 
   data() {
     return {
+
       user: {
         name: "",
         email: "",
         contact: "",
       },
+
 
       statistics: {
         available_treks: 0,
@@ -420,22 +304,24 @@ export default {
         completed_treks: 0,
       },
 
+
+      treks: [],
+
+
+      bookings: [],
+
+
       filters: {
         location: "",
         difficulty: "",
         max_duration: "",
       },
 
-      profileForm: {
-        name: "",
-        contact: "",
-      },
 
-      editingProfile: false,
-      treks: [],
-      bookings: [],
       errorMessage: "",
+
       successMessage: "",
+
     };
   },
 
@@ -450,6 +336,25 @@ export default {
         this.loadTreks(),
         this.loadBookings(),
       ]);
+    },
+
+    async loadBookings(){
+
+      try{
+
+        const response = await api.get(
+          "/trekker/bookings"
+          );
+
+          this.bookings=response.data.bookings;
+
+          }
+          catch(error){
+
+          console.log(error);
+
+      }
+
     },
 
     async loadDashboard() {
@@ -506,19 +411,6 @@ export default {
       }
     },
 
-    async loadBookings() {
-      try {
-        const response = await api.get(
-          "/trekker/bookings"
-        );
-
-        this.bookings = response.data.bookings;
-      } catch (error) {
-        this.errorMessage =
-          error.response?.data?.message ||
-          "Unable to load booking history.";
-      }
-    },
 
     async bookTrek(trek) {
       const confirmed = window.confirm(
@@ -548,71 +440,6 @@ export default {
       }
     },
 
-    async cancelBooking(booking) {
-      const confirmed = window.confirm(
-        `Cancel booking for ${booking.trek_name}?`
-      );
-
-      if (!confirmed) {
-        return;
-      }
-
-      this.errorMessage = "";
-      this.successMessage = "";
-
-      try {
-        const response = await api.put(
-          `/trekker/bookings/${booking.id}/cancel`
-        );
-
-        this.successMessage =
-          response.data.message;
-
-        await this.loadAll();
-      } catch (error) {
-        this.errorMessage =
-          error.response?.data?.message ||
-          "Unable to cancel the booking.";
-      }
-    },
-
-    startProfileEdit() {
-      this.profileForm = {
-        name: this.user.name,
-        contact: this.user.contact,
-      };
-
-      this.editingProfile = true;
-    },
-
-    async updateProfile() {
-      this.errorMessage = "";
-      this.successMessage = "";
-
-      try {
-        const response = await api.put(
-          "/trekker/profile",
-          this.profileForm
-        );
-
-        this.user = response.data.user;
-
-        localStorage.setItem(
-          "current_user",
-          JSON.stringify(this.user)
-        );
-
-        this.successMessage =
-          response.data.message;
-
-        this.editingProfile = false;
-      } catch (error) {
-        this.errorMessage =
-          error.response?.data?.message ||
-          "Unable to update profile.";
-      }
-    },
-
     hasActiveBooking(trekId) {
       return this.bookings.some(
         (booking) => {
@@ -622,6 +449,24 @@ export default {
           );
         }
       );
+    },
+
+    async requestBookingExport() {
+      this.errorMessage = "";
+      this.successMessage = "";
+      this.exporting = true;
+
+      try {
+        const response = await api.post("/trekker/exports/bookings");
+        this.successMessage =
+          response.data.message + " Open My Bookings to track and download it.";
+      } catch (error) {
+        this.errorMessage =
+          error.response?.data?.message ||
+          "Unable to queue booking-history export.";
+      } finally {
+        this.exporting = false;
+      }
     },
 
     clearFilters() {
@@ -634,22 +479,10 @@ export default {
       this.loadTreks();
     },
 
-    bookingBadge(booking) {
-      if (booking.booking_status === "Completed") {
-        return "text-bg-success";
-      }
-
-      if (booking.booking_status === "Cancelled") {
-        return "text-bg-danger";
-      }
-
-      return "text-bg-primary";
-    },
-
     formatDate(dateValue) {
       return new Date(dateValue).toLocaleDateString();
     },
-
+    
     logout() {
       localStorage.removeItem("access_token");
       localStorage.removeItem("current_user");

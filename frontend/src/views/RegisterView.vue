@@ -27,10 +27,7 @@
 
           <form @submit.prevent="register">
             <div class="mb-3">
-              <label class="form-label">
-                Full Name
-              </label>
-
+              <label class="form-label">Full Name</label>
               <input
                 v-model.trim="form.name"
                 type="text"
@@ -40,10 +37,7 @@
             </div>
 
             <div class="mb-3">
-              <label class="form-label">
-                Email Address
-              </label>
-
+              <label class="form-label">Email Address</label>
               <input
                 v-model.trim="form.email"
                 type="email"
@@ -53,23 +47,21 @@
             </div>
 
             <div class="mb-3">
-              <label class="form-label">
-                Contact Number
-              </label>
-
+              <label class="form-label">Contact Number</label>
               <input
                 v-model.trim="form.contact"
-                type="text"
+                type="tel"
                 class="form-control"
+                placeholder="Example: +8801712345678"
                 required
               />
+              <div class="form-text">
+                Use a valid phone number with 7 to 15 digits.
+              </div>
             </div>
 
             <div class="mb-3">
-              <label class="form-label">
-                Password
-              </label>
-
+              <label class="form-label">Password</label>
               <input
                 v-model="form.password"
                 type="password"
@@ -80,10 +72,7 @@
             </div>
 
             <div class="mb-3">
-              <label class="form-label">
-                Confirm Password
-              </label>
-
+              <label class="form-label">Confirm Password</label>
               <input
                 v-model="confirmPassword"
                 type="password"
@@ -98,23 +87,13 @@
               class="btn btn-success w-100"
               :disabled="loading"
             >
-              {{
-                loading
-                  ? "Registering..."
-                  : "Register"
-              }}
+              {{ loading ? "Registering..." : "Register" }}
             </button>
           </form>
 
           <div class="text-center mt-3">
-            <span class="text-muted">
-              Already registered?
-            </span>
-
-            <router-link
-              to="/login"
-              class="ms-1"
-            >
+            <span class="text-muted">Already registered?</span>
+            <router-link to="/login" class="ms-1">
               Login here
             </router-link>
           </div>
@@ -124,10 +103,13 @@
   </div>
 </template>
 
-
 <script>
 import api from "../services/api";
 
+function hasValidPhoneLength(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15;
+}
 
 export default {
   name: "RegisterView",
@@ -152,10 +134,13 @@ export default {
       this.errorMessage = "";
       this.successMessage = "";
 
-      if (
-        this.form.password !==
-        this.confirmPassword
-      ) {
+      if (!hasValidPhoneLength(this.form.contact)) {
+        this.errorMessage =
+          "Phone number must contain 7 to 15 digits.";
+        return;
+      }
+
+      if (this.form.password !== this.confirmPassword) {
         this.errorMessage =
           "The two passwords do not match.";
         return;
@@ -169,8 +154,7 @@ export default {
           this.form
         );
 
-        this.successMessage =
-          response.data.message;
+        this.successMessage = response.data.message;
 
         this.form = {
           name: "",
