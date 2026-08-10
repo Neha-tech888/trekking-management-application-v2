@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity
 
+from cache_utils import clear_trek_cache
 from decorators import role_required
 from extensions import db
 from models import Booking, Trek, User
@@ -305,6 +306,7 @@ def update_assigned_trek(trek_id):
             trek.available_slots = 0
 
     db.session.commit()
+    clear_trek_cache()
 
     return jsonify(
         {
