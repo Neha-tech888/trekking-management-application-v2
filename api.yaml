@@ -1,0 +1,319 @@
+openapi: 3.0.3
+info:
+  title: Trekking Management Application V2 API
+  version: 2.0.0
+  description: Flask REST API used by the Vue frontend for Admin, Trek Staff and Trekker workflows.
+servers:
+  - url: http://127.0.0.1:5000/api
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      summary: API, Redis cache and Celery configuration health
+      responses:
+        '200': { description: Health information }
+  /auth/register:
+    post:
+      summary: Register a Trekker
+      responses:
+        '201': { description: Trekker created }
+        '400': { description: Validation error }
+  /auth/login:
+    post:
+      summary: Login Admin, Trek Staff or Trekker and receive JWT
+      responses:
+        '200': { description: Login successful }
+        '401': { description: Invalid credentials }
+  /auth/me:
+    get:
+      summary: Current authenticated user
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Current user }
+
+  /admin/dashboard:
+    get:
+      summary: Admin statistics and recent bookings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Admin dashboard data }
+  /admin/staff:
+    get:
+      summary: List/search Trek Staff by ID, name or email
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Trek Staff list }
+    post:
+      summary: Create Trek Staff
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Staff created }
+  /admin/treks:
+    get:
+      summary: List/search all treks by ID, name or location
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Trek list }
+    post:
+      summary: Create a trek and optionally assign staff
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Trek created }
+  /admin/treks/{trek_id}:
+    put:
+      summary: Update a trek
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: trek_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Trek updated }
+    delete:
+      summary: Delete a trek with no booking history
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: trek_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Trek deleted }
+  /admin/users:
+    get:
+      summary: List/search users by ID, name, email or role
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: User list }
+  /admin/users/{user_id}/block:
+    put:
+      summary: Deactivate a non-Admin user
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: User blocked }
+  /admin/users/{user_id}/unblock:
+    put:
+      summary: Reactivate a non-Admin user
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: User unblocked }
+  /admin/users/{user_id}/blacklist:
+    put:
+      summary: Blacklist a non-Admin user
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: User blacklisted }
+  /admin/users/{user_id}/unblacklist:
+    put:
+      summary: Remove a non-Admin user from blacklist
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: User removed from blacklist }
+  /admin/bookings:
+    get:
+      summary: View all booking history
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Booking list }
+  /admin/export/users:
+    get:
+      summary: Synchronous Admin users CSV export
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: CSV file }
+  /admin/export/treks:
+    get:
+      summary: Synchronous Admin treks CSV export
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: CSV file }
+  /admin/export/bookings:
+    get:
+      summary: Synchronous Admin bookings CSV export
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: CSV file }
+  /admin/report:
+    get:
+      summary: Monthly activity analytics preview
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Monthly summary }
+  /admin/report/generate:
+    post:
+      summary: Queue monthly HTML report through Celery
+      security: [{ bearerAuth: [] }]
+      responses:
+        '202': { description: Celery task queued }
+  /admin/jobs/reminders/run:
+    post:
+      summary: Manually queue the daily reminder task for demonstration
+      security: [{ bearerAuth: [] }]
+      responses:
+        '202': { description: Celery task queued }
+  /admin/system-status:
+    get:
+      summary: Redis, Celery, cache and schedule status
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Background-service status }
+
+  /staff/dashboard:
+    get:
+      summary: Staff statistics and assigned treks
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Staff dashboard }
+  /staff/treks:
+    get:
+      summary: Assigned treks only
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Assigned trek list }
+  /staff/treks/{trek_id}:
+    put:
+      summary: Assigned staff updates available slots and status
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: trek_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Trek updated }
+        '403': { description: Staff not assigned to trek }
+  /staff/treks/{trek_id}/participants:
+    get:
+      summary: Participants of an assigned trek
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: trek_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Participant list }
+
+  /trekker/dashboard:
+    get:
+      summary: Trekker dashboard statistics
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Trekker dashboard }
+  /trekker/treks:
+    get:
+      summary: Search/filter open future treks; response is cached in Redis
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: location
+          schema: { type: string }
+        - in: query
+          name: difficulty
+          schema: { type: string, enum: [Easy, Moderate, Hard] }
+        - in: query
+          name: max_duration
+          schema: { type: integer }
+      responses:
+        '200': { description: Bookable trek list }
+  /trekker/treks/{trek_id}:
+    get:
+      summary: View trek details
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: trek_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Trek details }
+  /trekker/bookings/{trek_id}:
+    post:
+      summary: Book an open trek with duplicate/slot protection
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: trek_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Booking created }
+        '409': { description: Duplicate booking or no slots }
+  /trekker/bookings:
+    get:
+      summary: Trekker's complete booking history
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Booking history }
+  /trekker/bookings/{booking_id}/cancel:
+    put:
+      summary: Cancel own eligible booking and restore a slot
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: booking_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Booking cancelled }
+  /trekker/profile:
+    put:
+      summary: Update Trekker profile with server-side validation
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Profile updated }
+  /trekker/notifications:
+    get:
+      summary: In-app reminders and background-job completion alerts
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Notification list }
+  /trekker/exports/bookings:
+    post:
+      summary: Queue asynchronous booking-history CSV export using Celery and Redis
+      security: [{ bearerAuth: [] }]
+      responses:
+        '202': { description: Export job queued }
+  /trekker/exports:
+    get:
+      summary: View own export job statuses
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Export jobs }
+  /trekker/exports/{job_id}/download:
+    get:
+      summary: Download completed asynchronous CSV export
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: CSV file }

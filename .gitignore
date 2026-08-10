@@ -3,5 +3,13 @@ __pycache__/
 .env
 venv/
 node_modules/
+dist/
 *.sqlite
 *.db
+
+# Generated background-job output is not source code.
+backend/generated_exports/*
+!backend/generated_exports/.gitkeep
+backend/generated_reports/*
+!backend/generated_reports/.gitkeep
+backend/celerybeat-schedule*
