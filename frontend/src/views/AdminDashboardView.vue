@@ -1,38 +1,69 @@
 <template>
   <div>
     <nav class="navbar navbar-expand-lg bg-white border-bottom">
-      <div class="container">
+    <div class="container">
+
+      <router-link
+        to="/admin/dashboard"
+        class="navbar-brand fw-bold text-success"
+      >
+        TMA Admin
+      </router-link>
+
+
+      <div class="d-flex gap-2">
+
+      <router-link
+      to="/admin/staff"
+      class="btn btn-outline-success btn-sm"
+      >
+      Trek Staff
+      </router-link>
+
+
+      <router-link
+      to="/admin/treks"
+      class="btn btn-outline-success btn-sm"
+      >
+      Treks
+      </router-link>
+
+
         <router-link
-          to="/admin/dashboard"
-          class="navbar-brand fw-bold text-success"
+          to="/admin/users"
+          class="btn btn-outline-success btn-sm"
         >
-          TMA Admin
+          Users
         </router-link>
 
-        <div class="d-flex gap-2">
-          <router-link
-            to="/admin/staff"
-            class="btn btn-outline-success btn-sm"
-          >
-            Trek Staff
-          </router-link>
 
-          <router-link
-            to="/admin/treks"
-            class="btn btn-outline-success btn-sm"
-          >
-            Treks
-          </router-link>
+        <router-link
+          to="/admin/bookings"
+          class="btn btn-outline-success btn-sm"
+        >
+          Bookings
+        </router-link>
 
-          <button
-            class="btn btn-outline-danger btn-sm"
-            @click="logout"
-          >
-            Logout
-          </button>
-        </div>
+
+        <router-link
+          to="/admin/reports"
+          class="btn btn-outline-success btn-sm"
+        >
+          Reports & Jobs
+        </router-link>
+
+
+        <button
+          class="btn btn-outline-danger btn-sm"
+          @click="logout"
+        >
+          Logout
+        </button>
+
       </div>
-    </nav>
+
+    </div>
+</nav>
 
     <main class="container py-4">
       <div class="mb-4">
@@ -89,13 +120,60 @@
           </div>
         </div>
       </div>
+      <div class="card shadow-sm mb-4">
 
-      <div class="card shadow-sm">
+        <div class="card-body">
+
+        <h4 class="mb-3">
+        Export Data
+        </h4>
+
+
+        <div class="d-flex gap-3">
+
+
+        <button
+        class="btn btn-success"
+        @click="exportCSV('users')"
+        >
+        Export Users CSV
+        </button>
+
+
+        <button
+        class="btn btn-primary"
+        @click="exportCSV('bookings')"
+        >
+        Export Bookings CSV
+        </button>
+
+
+        <button
+        class="btn btn-warning"
+        @click="exportCSV('treks')"
+        >
+        Export Treks CSV
+        </button>
+
+
+        </div>
+
+
+        </div>
+
+        </div>
+
+        <AdminChart
+          :statistics="statistics"
+        />
+
+        <div class="card shadow-sm">
         <div class="card-body">
           <h4 class="mb-3">
+            
             Recent Bookings
           </h4>
-
+          
           <div
             v-if="recentBookings.length === 0"
             class="alert alert-light border mb-0"
@@ -143,12 +221,18 @@
 
 <script>
 import api from "../services/api";
-
+import AdminChart from "../components/AdminCharts.vue";
 
 export default {
+
   name: "AdminDashboardView",
 
+  components: {
+    AdminChart,
+  },
+
   data() {
+
     return {
       currentUser: {
         name: "",
@@ -196,6 +280,50 @@ export default {
       }
     },
 
+
+    async exportCSV(type){
+
+    try{
+
+    const response = await api.get(
+    `/admin/export/${type}`,
+    {
+    responseType:"blob"
+    }
+    );
+
+
+    const url = window.URL.createObjectURL(
+    response.data
+    );
+
+
+    const link=document.createElement("a");
+
+    link.href=url;
+
+    link.download=`${type}.csv`;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+
+
+    }
+
+    catch(error){
+
+    console.log(error);
+
+    this.errorMessage="Unable to export CSV.";
+
+    }
+
+    },
+    
     formatDate(dateValue) {
       return new Date(dateValue).toLocaleDateString();
     },
